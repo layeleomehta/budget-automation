@@ -1,7 +1,7 @@
 import { renderLinkPage } from './link-page';
 import { type Category, isCategory } from './categories';
 import { parseRules } from './rules';
-import { addManualTransaction, addRules, readRange, type Env, formatSheet, listReview, setCategory, getItem, listItems, monthBreakdown, plaidClient, redateTransactions, resetLedger, runSync, saveItem } from './sync';
+import { addManualTransaction, addRules, readRange, type Env, formatSheet, listReview, setCategory, writeRange, getItem, listItems, monthBreakdown, plaidClient, redateTransactions, resetLedger, runSync, saveItem } from './sync';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body, null, 2), { headers: { 'Content-Type': 'application/json' }, status });
@@ -133,6 +133,15 @@ export default {
         return json({ error: 'Expected range, e.g. 2025!A1:N40' }, 400);
       }
       return json(await readRange({ env, range }));
+    }
+
+    if (route === 'POST /values') {
+      const range = url.searchParams.get('range');
+      const body: unknown = await request.json().catch(() => null);
+      if (!range || !Array.isArray(body) || !body.every(Array.isArray)) {
+        return json({ error: 'Expected range, e.g. 2026!L5:L12, and a JSON body of rows, e.g. [[81.82],[46.3]]' }, 400);
+      }
+      return json(await writeRange({ env, range, values: body }));
     }
 
     if (route === 'POST /redate') {

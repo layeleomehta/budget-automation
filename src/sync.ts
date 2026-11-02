@@ -188,6 +188,11 @@ export const formatSheet = async (env: Env) => {
 
 export const readRange = ({ env, range }: { env: Env; range: string }) => sheetsClient(env).getValues(range);
 
+export const writeRange = async ({ env, range, values }: { env: Env; range: string; values: unknown[][] }) => {
+  await sheetsClient(env).updateValues({ data: [{ range, values }], valueInputOption: 'USER_ENTERED' });
+  return sheetsClient(env).getValues(range);
+};
+
 export const addRules = async ({ env, rules }: { env: Env; rules: Rule[] }) => {
   const sheets = sheetsClient(env);
   const existing = new Set(parseRules(await sheets.getValues(`${RULES_SHEET}!A2:B`)).map((rule) => rule.pattern.toUpperCase()));

@@ -206,3 +206,14 @@ export const reapplyRules = ({
     }
     return [{ ...next, rowNumber: row.rowNumber }];
   });
+
+export const totalsByMonth = ({ months, rows }: { months: string[]; rows: LedgerRow[] }): Record<string, Record<string, number>> => {
+  const result: Record<string, Record<string, number>> = Object.fromEntries(months.map((month) => [month, {}]));
+  for (const row of rows) {
+    const totals = result[row.date.slice(0, 7)];
+    if (totals !== undefined) {
+      totals[row.category] = Math.round(((totals[row.category] ?? 0) + row.amount) * 100) / 100;
+    }
+  }
+  return result;
+};

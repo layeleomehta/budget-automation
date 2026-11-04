@@ -3,7 +3,7 @@ import { ACCOUNTS_SHEET, type AccountInfo, displayAccount, parseAccountInfo, par
 import { BENEFITS, BENEFITS_SHEET, CARD_PERKS, computeBenefits, linkedPerks, parseDoneBenefits, toBenefitValues } from './benefits';
 import { type Categorization, categorizeWithLlm, categorizeWithoutLlm, LLM_FAILURE } from './categorize';
 import { createGoogleTokenProvider } from './google-auth';
-import { findCorrections, isoDateToSerial, type LedgerRow, reapplyRules, LEDGER_HEADERS, parseLedgerRows, planSync, toLedgerValues, TRANSACTIONS_SHEET } from './ledger';
+import { findCorrections, isoDateToSerial, type LedgerRow, reapplyRules, LEDGER_HEADERS, parseLedgerRows, planSync, toLedgerValues, totalsByMonth, TRANSACTIONS_SHEET } from './ledger';
 import { accountLabel, createPlaidClient, type NormalizedTransaction, normalizeTransaction } from './plaid';
 import { CARD_EARNINGS, computeMonthlyPoints, POINTS_SHEET, toPointsValues } from './points';
 import { parseRules, type Rule } from './rules';
@@ -24,6 +24,7 @@ import { createSheetsClient, type SheetsClient } from './sheets';
 
 export type Env = {
   ADMIN_KEY: string;
+  READ_KEY?: string;
   ANTHROPIC_API_KEY: string;
   BUDGET_STATE: KVNamespace;
   GOOGLE_SERVICE_ACCOUNT_JSON: string;
@@ -206,6 +207,9 @@ export const addRules = async ({ env, rules }: { env: Env; rules: Rule[] }) => {
   }
   return { added: fresh };
 };
+
+export const monthlySummary = async ({ env, months }: { env: Env; months: string[] }) =>
+  totalsByMonth({ months, rows: parseLedgerRows(await sheetsClient(env).getValues(`${TRANSACTIONS_SHEET}!A2:L`)) });
 
 export const monthBreakdown = async ({ env, month }: { env: Env; month: string }) => {
   const ledger = parseLedgerRows(await sheetsClient(env).getValues(`${TRANSACTIONS_SHEET}!A2:L`));

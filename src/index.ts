@@ -1,7 +1,7 @@
 import { renderLinkPage } from './link-page';
 import { type Category, isCategory } from './categories';
 import { parseRules } from './rules';
-import { addManualTransaction, addRules, readRange, type Env, formatSheet, listReview, setCategory, writeRange, getItem, listItems, monthBreakdown, plaidClient, redateTransactions, resetLedger, runSync, saveItem } from './sync';
+import { addManualTransaction, addRules, readRange, type Env, formatSheet, listReview, setCategory, writeRange, getItem, listItems, monthBreakdown, monthlySummary, plaidClient, redateTransactions, resetLedger, runSync, saveItem } from './sync';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body, null, 2), { headers: { 'Content-Type': 'application/json' }, status });
@@ -19,6 +19,13 @@ const SYNC_WEBHOOK_CODES = new Set(['SYNC_UPDATES_AVAILABLE', 'DEFAULT_UPDATE', 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/summary') {
+      if (!env.READ_KEY || url.searchParams.get('read_key') !== env.READ_KEY) {
+        return new Response('Not found', { status: 404 });
+      }
+      const months = (url.searchParams.get('months') ?? '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m)).slice(0, 24);
+      return json(await monthlySummary({ env, months }));
+    }
     if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) {
       return new Response('Not found', { status: 404 });
     }

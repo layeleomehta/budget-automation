@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findCorrections, isoDateToSerial, type LedgerRow, parseLedgerRows, planSync, reapplyRules } from '../src/ledger';
+import { findCorrections, isoDateToSerial, type LedgerRow, parseLedgerRows, planSync, reapplyRules, totalsByMonth } from '../src/ledger';
 import type { NormalizedTransaction } from '../src/plaid';
 
 const transaction = (overrides: Partial<NormalizedTransaction> = {}): NormalizedTransaction => ({
@@ -168,3 +168,20 @@ describe('reapplyRules', () => {
     expect(reapplyRules({ ledger: [row(input)], rules, skipRows: new Set(skip) })).toStrictEqual(expected);
   });
 });
+
+describe('totalsByMonth', () => {
+  it('sums each requested month by category and ignores other months', () => {
+    const rows = [
+      row({ amount: 12.5, category: 'Dining', date: '2026-10-02' }),
+      row({ amount: 7.25, category: 'Dining', date: '2026-10-20' }),
+      row({ amount: 2400, category: 'Rent', date: '2026-10-01' }),
+      row({ amount: 80, category: 'Dining', date: '2026-09-15' }),
+      row({ amount: 999, category: 'Travel', date: '2026-07-01' }),
+    ];
+    expect(totalsByMonth({ months: ['2026-09', '2026-10'], rows })).toEqual({
+      '2026-09': { Dining: 80 },
+      '2026-10': { Dining: 19.75, Rent: 2400 },
+    });
+  });
+});
+

@@ -1061,6 +1061,7 @@ export const ensureSheetSetup = async (sheets: SheetsClient) => {
     await sheets.batchUpdate([
       numberFormat({ endColumn: 2, endRow: 2, pattern: 'yyyy-mm-dd', sheetId: monthViewId, startColumn: 1, startRow: 1, type: 'DATE' }),
       numberFormat({ endColumn: 2, endRow: incomeRow, pattern: '$#,##0.00', sheetId: monthViewId, startColumn: 1, startRow: firstRow - 1, type: 'CURRENCY' }),
+      numberFormat({ endColumn: 3, endRow: incomeRow - 1, pattern: '0.00%', sheetId: monthViewId, startColumn: 2, startRow: firstRow - 1, type: 'PERCENT' }),
       numberFormat({ endColumn: 2, endRow: incomeRow + 1, pattern: '0.0%', sheetId: monthViewId, startColumn: 1, startRow: incomeRow, type: 'PERCENT' }),
       numberFormat({ endColumn: LIST_COLUMNS.start + 1, pattern: FRIENDLY_DATE, sheetId: monthViewId, startColumn: LIST_COLUMNS.start, startRow: 4, type: 'DATE' }),
       numberFormat({ endColumn: LIST_COLUMNS.start + 4, pattern: '$#,##0.00;-$#,##0.00', sheetId: monthViewId, startColumn: LIST_COLUMNS.start + 3, startRow: 4, type: 'CURRENCY' }),
